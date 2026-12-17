@@ -1,49 +1,73 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { Button } from '$lib/ui';
 	import { COPY } from '../landing-content';
+
+	const wires = [
+		{ path: 'M104 72H130Q148 72 148 90V140Q148 158 166 158H184', delay: -2 },
+		{ path: 'M104 158H184', delay: -0.6 },
+		{ path: 'M104 244H130Q148 244 148 226V176Q148 158 166 158H184', delay: 0.4 },
+		{ path: 'M296 158H314Q332 158 332 140V114Q332 96 350 96H376', delay: 3.2 },
+		{ path: 'M296 158H314Q332 158 332 176V210Q332 228 350 228H376', delay: 4.4 }
+	];
+	let scene: HTMLElement;
+	let { paused = $bindable(false) }: { paused?: boolean } = $props();
+	let visible = $state(false);
+	let ready = $state(false);
+
+	onMount(() => {
+		const observer = new IntersectionObserver(([entry]) => {
+			visible = !!entry?.isIntersecting;
+		});
+		observer.observe(scene);
+		ready = true;
+		return () => observer.disconnect();
+	});
 </script>
 
-<figure class="business-scene automation-art" aria-labelledby="automation-caption">
-	<div class="art-heading"><p>{COPY.graphic.heading}</p></div>
-	<svg
-		class="automation-canvas"
-		viewBox="0 0 480 440"
-		role="img"
-		aria-labelledby="automation-title automation-description"
-	>
+<figure bind:this={scene} class="automation-art" class:paused={paused || !visible}>
+	<svg viewBox="0 -30 480 376" role="img" aria-labelledby="automation-title automation-description">
 		<title id="automation-title">{COPY.graphic.title}</title>
 		<desc id="automation-description">{COPY.graphic.description}</desc>
-		<defs
-			><pattern id="art-grid" width="24" height="24" patternUnits="userSpaceOnUse"
-				><circle cx="1" cy="1" r=".8" fill="#383838" /></pattern
-			></defs
-		>
-		<rect x="24" y="16" width="432" height="288" fill="url(#art-grid)" />
-		<g class="art-wires" fill="none" stroke="#525252" stroke-width="1.5">
-			<path id="wire-site" d="M104 72H130Q148 72 148 90V140Q148 158 166 158H184" />
-			<path id="wire-chat" d="M104 158H184" />
-			<path id="wire-form" d="M104 244H130Q148 244 148 226V176Q148 158 166 158H184" />
-			<path id="wire-order" d="M296 158H314Q332 158 332 140V114Q332 96 350 96H376" />
-			<path id="wire-document" d="M296 158H314Q332 158 332 176V210Q332 228 350 228H376" />
+		<defs>
+			<pattern id="art-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+				<circle cx="10" cy="10" r=".85" fill="white" opacity=".14" />
+			</pattern>
+			<linearGradient id="input-surface" x2="0" y2="1">
+				<stop stop-color="#343434" /><stop offset="1" stop-color="#222" />
+			</linearGradient>
+			<radialGradient id="core-light">
+				<stop stop-color="var(--color-accent)" stop-opacity=".48" />
+				<stop offset="1" stop-color="var(--color-accent)" stop-opacity="0" />
+			</radialGradient>
+		</defs>
+		<rect x="0" y="-30" width="480" height="376" fill="url(#art-grid)" />
+		<circle cx="240" cy="158" r="152" fill="url(#core-light)" class="light" />
+		<g fill="none" stroke-linecap="round">
+			{#each wires as wire (wire.path)}
+				<path d={wire.path} stroke="#696969" stroke-width="1.5" />
+				<g class="signal" style:--delay={wire.delay + 's'}>
+					<path
+						d={wire.path}
+						pathLength="100"
+						stroke="var(--color-accent-bright)"
+						stroke-width="3"
+						stroke-dasharray="17 200"
+						class="tail"
+					/>
+					<path
+						d={wire.path}
+						pathLength="100"
+						stroke="var(--color-accent-bright)"
+						stroke-width="7"
+						stroke-dasharray=".1 200"
+						class="packet"
+					/>
+				</g>
+			{/each}
 		</g>
-		<g fill="#ff6268" aria-hidden="true"
-			><circle class="data-packet" data-wire="wire-site" cx="0" cy="0" r="4" opacity="0" /><circle
-				class="data-packet"
-				data-wire="wire-chat"
-				cx="0"
-				cy="0"
-				r="4"
-				opacity="0"
-			/><circle class="data-packet" data-wire="wire-form" cx="0" cy="0" r="4" opacity="0" /><circle
-				class="data-packet"
-				data-wire="wire-order"
-				cx="0"
-				cy="0"
-				r="4"
-				opacity="0"
-			/><circle class="data-packet" data-wire="wire-document" cx="0" cy="0" r="4" opacity="0" /></g
-		>
-		<g class="art-input" transform="translate(32 44)"
-			><rect width="72" height="56" rx="16" fill="#292929" stroke="#525252" /><g
+		<g transform="translate(32 44)"
+			><rect width="72" height="56" rx="16" fill="url(#input-surface)" stroke="#525252" /><g
 				fill="none"
 				stroke="#ededed"
 				stroke-width="1.5"
@@ -52,16 +76,16 @@
 				/></g
 			></g
 		>
-		<g class="art-input" transform="translate(32 130)"
-			><rect width="72" height="56" rx="16" fill="#292929" stroke="#525252" /><path
+		<g transform="translate(32 130)"
+			><rect width="72" height="56" rx="16" fill="url(#input-surface)" stroke="#525252" /><path
 				d="M23 16h26a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H33l-10 7v-7a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4Z"
 				fill="none"
 				stroke="#ededed"
 				stroke-width="1.5"
 			/><path d="M27 24h18m-18 6h12" fill="none" stroke="#ededed" stroke-width="1.5" /></g
 		>
-		<g class="art-input" transform="translate(32 216)"
-			><rect width="72" height="56" rx="16" fill="#292929" stroke="#525252" /><g
+		<g transform="translate(32 216)"
+			><rect width="72" height="56" rx="16" fill="url(#input-surface)" stroke="#525252" /><g
 				fill="none"
 				stroke="#ededed"
 				stroke-width="1.5"
@@ -79,7 +103,7 @@
 			rx="32"
 			fill="none"
 			stroke="#ff6268"
-			stroke-opacity=".4"
+			stroke-opacity=".8"
 		/>
 		<rect x="184" y="102" width="112" height="112" rx="24" fill="#fff" />
 		<use href="#mark" x="210" y="128" width="60" height="60" color="#d71920" />
@@ -89,82 +113,134 @@
 				stroke="#171717"
 				stroke-width="1.7"
 				><path d="m21 27 15-8 15 8v19l-15 8-15-8V27Zm0 0 15 8 15-8M36 35v19m-7-31 15 8" /></g
-			><circle class="output-check" cx="62" cy="8" r="10" fill="#d71920" /><path
-				class="output-check"
+			><circle class="check" cx="62" cy="8" r="10" fill="#d71920" /><path
+				class="check"
 				d="m58 8 3 3 5-6"
 				fill="none"
 				stroke="white"
 				stroke-width="1.8"
 			/></g
 		>
-		<g class="art-output" transform="translate(376 192)"
+		<g class="art-output document" transform="translate(376 192)"
 			><rect width="72" height="72" rx="16" fill="#f5f5f5" /><g
 				fill="none"
 				stroke="#171717"
 				stroke-width="1.7"
 				><path d="M25 17h17l9 9v29H25V17Zm17 0v10h9M31 35h14m-14 7h14m-14 7h8" /></g
-			><circle class="output-check" cx="62" cy="8" r="10" fill="#d71920" /><path
-				class="output-check"
+			><circle class="check" cx="62" cy="8" r="10" fill="#d71920" /><path
+				class="check"
 				d="m58 8 3 3 5-6"
 				fill="none"
 				stroke="white"
 				stroke-width="1.8"
 			/></g
 		>
-		<g fill="#e5e5e5" font-size="17" font-weight="500" text-anchor="middle"
-			><text x="68" y="302">{COPY.graphic.requests}</text><text x="240" y="252"
-				>{COPY.graphic.system}</text
-			><text x="412" y="160">{COPY.graphic.order}</text><text x="412" y="292"
-				>{COPY.graphic.document}</text
-			></g
-		>
-		<path d="M32 326h416" stroke="#414141" />
-		<g fill="#bdbdbd" font-size="13"
-			><text x="32" y="350">{COPY.graphic.incoming}</text><text x="292" y="350"
-				>{COPY.graphic.processing}</text
-			></g
-		>
-		<g fill="none" stroke="#383838"><path d="M32 374h216m-216 24h216m-216 24h216M292 422h156" /></g>
-		<path
-			class="art-chart-track"
-			d="M32 408 56 408 68 389 80 402 104 402 116 374 128 396 152 396 164 384 176 408 200 408 212 380 224 396 248 396"
-			fill="none"
-			stroke="#666"
-			stroke-width="2"
-			stroke-linejoin="round"
-		/>
-		<path
-			class="art-chart-line"
-			d="M32 408 56 408 68 389 80 402 104 402 116 374 128 396 152 396 164 384 176 408 200 408 212 380 224 396 248 396"
-			fill="none"
-			stroke="#ff6268"
-			stroke-width="2.5"
-			stroke-linejoin="round"
-		/>
-		<g fill="#ff6268"
-			><rect class="art-bar" x="292" y="398" width="12" height="24" rx="3" /><rect
-				class="art-bar"
-				x="316"
-				y="378"
-				width="12"
-				height="44"
-				rx="3"
-			/><rect class="art-bar" x="340" y="390" width="12" height="32" rx="3" /><rect
-				class="art-bar"
-				x="364"
-				y="370"
-				width="12"
-				height="52"
-				rx="3"
-			/><rect class="art-bar" x="388" y="386" width="12" height="36" rx="3" /><rect
-				class="art-bar"
-				x="412"
-				y="378"
-				width="12"
-				height="44"
-				rx="3"
-			/><rect class="art-bar" x="436" y="394" width="12" height="28" rx="3" /></g
-		>
 	</svg>
-	<figcaption id="automation-caption">{COPY.graphic.caption}</figcaption>
+	{#if ready}
+		<Button
+			variant="ghost"
+			class="absolute right-2 bottom-2 size-11 bg-transparent p-0 text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-white motion-reduce:hidden"
+			aria-label={paused ? COPY.graphic.play : COPY.graphic.pause}
+			onclick={() => (paused = !paused)}
+		>
+			<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+				{#if paused}<path d="M3 2L14 8L3 14Z" />{:else}<path
+						d="M4 2h2.5v12H4zm5.5 0H12v12H9.5z"
+					/>{/if}
+			</svg>
+		</Button>
+	{/if}
 </figure>
+
+<style>
+	.automation-art {
+		position: relative;
+		overflow: hidden;
+		border-radius: var(--radius-card);
+		background: var(--color-night);
+	}
+	.automation-art > svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.signal {
+		opacity: 0;
+	}
+	.core-halo {
+		opacity: 0.55;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.automation-art {
+			--period: 12s;
+		}
+		.packet,
+		.tail {
+			animation: travel var(--period) linear var(--delay) infinite;
+		}
+		.tail {
+			--lag: 17px;
+			opacity: 0.5;
+		}
+		.signal {
+			animation: transmit var(--period) linear var(--delay) infinite;
+		}
+		.light,
+		.core-halo {
+			animation: process var(--period) ease-in-out -2s infinite;
+		}
+		.check {
+			animation: confirm var(--period) ease-in-out -2s infinite;
+		}
+		.document .check {
+			animation-delay: -0.8s;
+		}
+		.paused :is(.packet, .tail, .signal, .light, .core-halo, .check) {
+			animation-play-state: paused;
+		}
+	}
+	/* Path lengths are normalized to 100. Reset each pulse only while invisible. */
+	@keyframes travel {
+		from {
+			stroke-dashoffset: var(--lag, 0px);
+		}
+		35%,
+		to {
+			stroke-dashoffset: calc(var(--lag, 0px) - 100px);
+		}
+	}
+	@keyframes transmit {
+		0%,
+		35%,
+		100% {
+			opacity: 0;
+		}
+		4%,
+		31% {
+			opacity: 1;
+		}
+	}
+	@keyframes process {
+		0%,
+		20%,
+		80%,
+		100% {
+			opacity: 0.35;
+		}
+		44%,
+		55% {
+			opacity: 1;
+		}
+	}
+	@keyframes confirm {
+		0%,
+		76%,
+		100% {
+			opacity: 0;
+		}
+		80%,
+		94% {
+			opacity: 1;
+		}
+	}
+</style>

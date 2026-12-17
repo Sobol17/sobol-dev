@@ -9,7 +9,6 @@
 				{COPY.about.titleStart}<br />{COPY.about.titleEnd}
 			</h2>
 			<p class="body-copy mt-6">{COPY.about.description}</p>
-			<p class="partnership-note">{COPY.about.note}</p>
 		</div>
 		<div class="reveal">
 			<article class="principle">

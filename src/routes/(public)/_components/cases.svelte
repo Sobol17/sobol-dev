@@ -7,7 +7,9 @@
 	import { Badge, Button } from '$lib/ui';
 	import { page } from '$app/state';
 	import { CASES, LABELS } from '../landing-content';
+	let { direct = false }: { direct?: boolean } = $props();
 	const briefHref = (type: string) => {
+		if (direct) return '#brief';
 		const params = new SvelteURLSearchParams(building ? '' : page.url.search);
 		params.delete('/remote');
 		params.set('type', type);

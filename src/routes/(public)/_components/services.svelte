@@ -6,7 +6,9 @@
 	import Arrow from '$lib/components/arrow.svelte';
 	import { page } from '$app/state';
 	import { COPY, SERVICES, LABELS } from '../landing-content';
+	let { direct = false }: { direct?: boolean } = $props();
 	const briefHref = (type: string) => {
+		if (direct) return '#brief';
 		const params = new SvelteURLSearchParams(building ? '' : page.url.search);
 		params.delete('/remote');
 		params.set('type', type);
@@ -17,7 +19,6 @@
 <section id="services" class="wrap pb-8" aria-labelledby="services-title">
 	<div class="solutions-shell reveal">
 		<div class="solutions-intro">
-			<p class="eyebrow mb-5">{COPY.services.eyebrow}</p>
 			<h2 id="services-title" class="section-title">
 				{COPY.services.titleStart}<br />{COPY.services.titleEnd}
 			</h2>
