@@ -37,3 +37,6 @@ test-results
 # Static demonstration build
 /build-demo
 /.svelte-kit-demo
+
+.svelte-kit-launch
+build-launch

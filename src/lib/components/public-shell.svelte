@@ -7,7 +7,7 @@
 	import Arrow from '$lib/components/arrow.svelte';
 	import { Button, PUBLIC_NAV } from '$lib/ui';
 	import { PUBLIC_COPY as LABELS } from './public-content';
-	let { children }: { children: Snippet } = $props();
+	let { children, legal }: { children: Snippet; legal?: Snippet } = $props();
 	let menuOpen = $state(false);
 	function close(event: KeyboardEvent) {
 		if (event.key === 'Escape') menuOpen = false;
@@ -79,12 +79,13 @@
 				>{/each}
 		</nav>
 	</div>
+	{#if legal}{@render legal()}{/if}
 	<div class="footer-bottom">
 		<p>© {new Date().getFullYear()} {SITE.name}</p>
-		<details class="footer-legal">
-			<summary>{LABELS.legalTitle}</summary>
-			<p class="max-w-prose py-4 text-sm">{LABELS.legalText}</p>
-		</details>
+		{#if !legal}<details class="footer-legal">
+				<summary>{LABELS.legalTitle}</summary>
+				<p class="max-w-prose py-4 text-sm">{LABELS.legalText}</p>
+			</details>{/if}
 		<p>{LABELS.copyright}</p>
 		<a href="#main">{LABELS.up}</a>
 	</div>

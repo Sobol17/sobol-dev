@@ -5,11 +5,9 @@
 
 <section id="benefits" class="wrap section-space" aria-labelledby="benefits-title">
 	<div class="benefit-heading reveal">
-		<p class="eyebrow mb-5">{COPY.benefits.eyebrow}</p>
 		<h2 id="benefits-title" class="section-title">
 			{COPY.benefits.titleStart}<br />{COPY.benefits.titleEnd}
 		</h2>
-		<p class="body-copy mx-auto mt-6">{COPY.benefits.description}</p>
 	</div>
 	<div class="benefit-grid">
 		<Card class="benefit-card reveal border-night bg-night p-8 text-white"

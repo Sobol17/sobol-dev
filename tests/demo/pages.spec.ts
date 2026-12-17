@@ -7,7 +7,9 @@ test('static demo keeps assets and navigation under its Pages prefix', async ({ 
 		if (response.status() >= 400) failures.push(response.url());
 	});
 	await page.goto('./');
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('Автоматизируем');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+		'ЗвеноЛаб. Создаем автоматизации, продукты и инновации для вашего бизнеса'
+	);
 	await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
 		'content',
 		'noindex, nofollow'
@@ -68,7 +70,9 @@ test('mobile demo CRM keeps navigation and cards usable', async ({ page }) => {
 	await page.getByRole('button', { name: 'Открыть навигацию' }).click();
 	await expect(page.getByRole('dialog')).toBeVisible();
 	await page.getByRole('dialog').getByRole('link', { name: 'Выйти из демо CRM' }).click();
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('Автоматизируем');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+		'ЗвеноЛаб. Создаем автоматизации, продукты и инновации для вашего бизнеса'
+	);
 });
 
 test('unknown demo routes show the shared 404 and a working home link', async ({ page }) => {
